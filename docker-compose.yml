@@ -1,0 +1,35 @@
+services:
+  n8n:
+    image: n8nio/n8n:1.68.0
+    container_name: n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_HOST=earplugs-profound-tutor.ngrok-free.dev
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=https
+      - WEBHOOK_URL=https://earplugs-profound-tutor.ngrok-free.dev/
+      - N8N_EDITOR_BASE_URL=https://earplugs-profound-tutor.ngrok-free.dev/
+      - GENERIC_TIMEZONE=Europe/Madrid
+      - N8N_BASIC_AUTH_ACTIVE=false
+    volumes:
+      - ./n8n-data:/home/node/.n8n
+    networks:
+      - bot-network
+  openhands:
+    image: ghcr.io/all-hands-ai/openhands:0.38
+    container_name: openhands
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - SANDBOX_RUNTIME_CONTAINER_IMAGE=ghcr.io/all-hands-ai/runtime:0.38-nikolaik
+    volumes:
+      - ./openhands-data:/opt/openhands/.openhands
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - bot-network
+networks:
+  bot-network:
+    driver: bridge
